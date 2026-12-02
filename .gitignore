@@ -1,0 +1,10 @@
+.env
+.env.*
+target/
+node_modules/
+.anchor/
+test-ledger/
+.lake/
+*.keypair.json
+
+app/dist/

@@ -1,0 +1,7 @@
+{
+  "name": "perpfun-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": ["app"],
+  "engines": { "node": ">=24" }
+}

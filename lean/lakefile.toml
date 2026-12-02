@@ -1,0 +1,7 @@
+name = "perpfun"
+version = "0.1.0"
+defaultTargets = ["PerpFunSolvency"]
+
+[[lean_lib]]
+name = "PerpFunSolvency"
+roots = ["GaussianTable", "PoolArithmetic", "PerpFunSolvency"]

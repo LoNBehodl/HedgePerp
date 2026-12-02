@@ -1,0 +1,1 @@
+declare const __PERPFUN_PROOFS_CURRENT__: boolean
