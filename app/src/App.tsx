@@ -130,7 +130,7 @@ function ProofPanel() {
       </button>,
     )}</div>
     {selected && line >= 0 && <div className="proof-code">
-      <a href={sourceUrl} download="PerpFunSolvency.lean">PerpFunSolvency.lean · line {line + 1}</a>
+      <a href={sourceUrl} download="PerpFunSolvency.lean">Lean proof source · line {line + 1}</a>
       <pre>{proofLines.slice(line, proofLines.findIndex((text, i) => i > line && text === '')).join('\n')}</pre>
     </div>}
   </section>
@@ -307,7 +307,7 @@ export function App() {
 
   return <>
     <header className="top"><div className="shell top-inner">
-      <a className="brand" href="#" aria-label="PerpFun home"><span className="mark" aria-hidden="true">≋</span>Perp<span>Fun</span></a>
+      <a className="brand" href="#" aria-label="HedgePerp home"><span className="mark" aria-hidden="true">≋</span>Hedge<span>Perp</span></a>
       <nav aria-label="Main navigation"><a href="#funding">Funding</a><a href="#trade">Trade</a><a href="#proofs">Proofs</a></nav>
       <WalletButtons />
     </div></header>
@@ -360,7 +360,7 @@ export function App() {
             </div>
             <div className="odds-bar" aria-hidden="true"><div style={{ width: `${(yesProb ?? 0) * 100}%` }} /></div>
           </> : <div className="empty"><strong>{loaded ? 'No devnet market loaded' : 'Loading devnet markets'}</strong>
-            <p>{loaded ? 'Seed a market to enable trades.' : 'Looking up PerpFun accounts.'}</p>
+            <p>{loaded ? 'Seed a market to enable trades.' : 'Looking up HedgePerp accounts.'}</p>
           </div>}
 
           <div className="trade-inputs">
@@ -415,7 +415,7 @@ export function App() {
         </div>}
       </div>
       <ProofPanel />
-      <footer>PerpFun <span>Solana · Devnet trading</span></footer>
+      <footer>HedgePerp <span>Solana · Devnet trading</span></footer>
     </main>
   </>
 }

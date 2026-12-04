@@ -55,11 +55,11 @@ export type Market = Pool & {
 
 export function decodeMarket(key: PublicKey, data: Buffer, program: PublicKey): Market {
   if (data.length !== MARKET_SIZE || !data.subarray(0, 8).equals(MARKET_DISCRIMINATOR))
-    throw new Error('Invalid PerpFun market layout')
+    throw new Error('Invalid HedgePerp market layout')
   const source = publicKeyAt(data, 8)
   const seed = publicKeyAt(data, 72)
   const [derived, bump] = PublicKey.findProgramAddressSync([Buffer.from('market'), source.toBytes(), seed.toBytes()], program)
-  if (!derived.equals(key) || bump !== data[193]) throw new Error('Invalid PerpFun market address')
+  if (!derived.equals(key) || bump !== data[193]) throw new Error('Invalid HedgePerp market address')
   const outcome = (['Open', 'YES', 'NO'] as const)[data[176]]
   if (!outcome) throw new Error('Invalid market outcome')
   const u64 = (offset: number) => data.readBigUInt64LE(offset)

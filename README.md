@@ -52,6 +52,8 @@ The prototype uses Anchor, SPL Token, Percolator, LiteSVM, Lean, React, Vite, an
 
 ## Inspect the implementation
 
+HedgePerp was previously called PerpFun. The Solana program and Lean proof paths below use the original name.
+
 - [Solana program](programs/perpfun/src/lib.rs) and [Percolator account reader](programs/perpfun/src/percolator.rs)
 - [App tests](app/src/amm.test.ts) and [LiteSVM scenarios](programs/perpfun/tests/litesvm_e2e.rs)
 
