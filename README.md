@@ -1,29 +1,79 @@
 # PerpFun
 
-**Percolator index prediction markets on Solana.** Buy YES or NO on whether the long-side cumulative index crosses a threshold. A public transaction settles the market directly against Percolator once its account contains an observation at or after the market’s end slot. PerpFun adds no oracle operator, committee, or settlement signer.
+**Hedge markets for perp traders that settle from the perp's own on-chain index.**
+PerpFun lists YES/NO markets on Percolator's long-side index `kLong`. Any wallet can settle a market from Percolator's account bytes once the market expires. PerpFun adds no oracle, no committee and no admin settle key.
+
+- **Live on Solana devnet:** 3 markets settled, both outcomes paid, losing claims rejected on-chain ([evidence](#live-on-devnet)).
+- **Checked down to the binary:** the release program rebuilds bit-for-bit, and its payout path is kernel-checked in Lean against the compiled sBPF ([verification](#verification)).
+- **Built for the Solana Foundation "Perps and Prediction Markets" hackathon, 1–8 Dec 2026** ([what was built](#built-during-the-hackathon)).
+
+## Who it's for
+
+A trader holding a long on [Percolator](https://github.com/aeyakovenko/percolator-lean) pays for it through `kLong`, which moves with funding, price and ADL. Today the only hedge is closing the position. PerpFun lets them buy YES or NO on how that index moves over a window. Any perp venue whose state is a public account gets the same markets on itself without running an oracle.
 
 ## How it works
 
-The market deposits one USDC for each YES + NO pair it creates. Traders can burn a complete pair to recover one USDC. After settlement each winning share redeems for one USDC. The creator funds the initial pool with complete sets and can claim the winning inventory after settlement.
-
-A USDC buy mints complete sets and swaps the opposite side into the pool in the same transaction. The client solves for the largest accepted output with integer arithmetic. The program checks the quoted reserves, conservation, minimum output and Gaussian score before moving any pool tokens.
-
 ```mermaid
 flowchart LR
-  BTC["Mainnet BTC/USD Market"] -->|Read-only RPC| UI["Trading page"]
-  ETH["Mainnet ETH/USD Market"] -->|Read-only RPC| UI
-  UI -->|Wallet signs devnet transaction| P["Anchor program"]
-  S["Cluster-local Percolator Market"] -->|Read bytes at pinned offsets| P
-  P -->|Mint, redeem, claim| V["USDC vault and outcome mints"]
-  P -->|Verify quoted reserve change| A["Gaussian pm-AMM"]
-  L["Lean model"] -->|Solvency, swap and settlement proofs| P
+  Src["Percolator market account"] -->|"start kLong at create<br/>end kLong at settle"| P["PerpFun program"]
+  T["Trader"] -->|"buy YES/NO: mint pair + pm-AMM swap (1 tx)"| P
+  Anyone["Any wallet"] -->|"settle (no signer)"| P
+  P -->|"burn winning shares, pay 1:1"| T
+  L["Lean proofs"] -.->|"accounting model + release bytecode facts"| P
 ```
 
-### Market outcome and hedge scope
+1. `create_market` snapshots `kLong`, sets an end slot and a threshold, and seeds a pool with complete sets.
+2. A buy mints YES+NO pairs, each backed 1:1 by the collateral in a program vault, and swaps the unwanted side into a static Gaussian pm-AMM pool (in the style of [Paradigm's pm-AMM](https://www.paradigm.xyz/writing/pm-amm)). The client solves the trade, and the program re-checks conservation, slippage and a pool-favorable fixed-point invariant before moving tokens.
+3. After the end slot, once Percolator has posted an observation at or after it, **anyone** calls `settle`. YES wins iff `end_kLong − start_kLong ≥ threshold`.
+4. `claim_winnings` burns winning shares and pays 1:1 from the vault. A losing claim fails with `LosingSide`.
+
+### Market outcome and what the index measures
 
 YES wins when the signed difference `end_k_long - start_k_long` meets or exceeds the market threshold. The end value comes from the source account read by the first successful settlement transaction. Delayed settlement can include Percolator updates after the end slot. Percolator supplies the underlying observations and must continue to publish them for settlement to proceed.
 
 Percolator’s `kLong` includes the impact of mark-price changes and ADL scaling. Positive funding paid by longs decreases `kLong`. The app’s 24-hour calculator sizes a YES buy for a stated funding-cost scenario and includes the trade premium in both outcome totals. Its target cap applies if YES wins in that scenario. Reversing the trigger leaves the mark-price and ADL effects in the signal. A funding-only product would need an isolated funding accumulator and a payout sized to a defined range of funding expenses. [Pinned Percolator update logic](https://github.com/aeyakovenko/percolator-lean/blob/9431d6216fa59b9db422c14d8bc6898253835937/Percolator/Program.lean#L1087-L1111)
+
+## Live on devnet
+
+Real transactions on 2 Dec 2026. You can re-check them with `python3 devnet/verify_onchain.py devnet/run-3.json`.
+
+| | |
+|---|---|
+| Program | [`E3q82TTN589oo9mNDUFYg7rz3XQDpWFqPzFCEp6zKEvd`](https://explorer.solana.com/address/E3q82TTN589oo9mNDUFYg7rz3XQDpWFqPzFCEp6zKEvd?cluster=devnet) |
+| Deployed ELF SHA-256 | `59e23e19e9f13fd83be28bd05a0be2640126f9e6df38cf0e3258d0e629a03173`: the `--features devnet` build with two constants set (program ID and collateral mint, see `devnet/source-diff.txt`) |
+| Collateral | **Test mint** `65hHyc99K3K2qUsEf9gYaQdLMSqh9LpjVKALRqrw1AAc`, not Circle USDC |
+| Source | Percolator devnet BTC market `H4RRiXZPurnUkmpop4ePyXgFjdFEDSM6BTE3aQH3VB7K`, an operator-cranked test deployment |
+
+| Run | Outcome (ΔkLong) | Settle (permissionless) | Losing claim, rejected | Winning claim |
+|---|---|---|---|---|
+| 1 | NO (−191,610,000) | [63su8y…](https://explorer.solana.com/tx/63su8y63scWBfT6n3QAkAgJP4RddGcB2XBajqof7eRgADTsvXsHvBxLNcg4SfoM17efCyN1DtE6Z6CiXhsXjHdGr?cluster=devnet) | [5Lzonu…](https://explorer.solana.com/tx/5Lzonuef9jhDeUU8ogvEJFV9H6HmXGLtwg5s4392y1A6W4mKqmauoV3UvpsSVHw7o15oz5QnzWbyjD5UYZTcDtzg?cluster=devnet) | [3yWxyi…](https://explorer.solana.com/tx/3yWxyiHvZaHg3UkgGxmBVjQz9wSFyva6Yuk7YAvXkbgGGEmeLrFLe1dRjcsGvtE3HfyUWLhUe68FpuNtAnLwwEMu?cluster=devnet): 11.291199 paid |
+| 2 | NO (−6,685,000) | [4azunC…](https://explorer.solana.com/tx/4azunC8DfXNF33UJTS2EP2cNZZmxh7LCQYFUL5pZTUxysGsA4x7KUqRkAVAqCqWZKFmKK8tkQDYSeDJ8XdC3cS5k?cluster=devnet) | [q6V1XQ…](https://explorer.solana.com/tx/q6V1XQdksL9FSdLViN71rLejbtWdrMPfzjuVwvni91q5MRhrzV5MNNTjdeTwqudabiMHk5yrsqMTeZrhvv4ojBW?cluster=devnet) | [5dg7t4…](https://explorer.solana.com/tx/5dg7t4kz1UjpfBkHMkmXjhyRShaLP8CytyP2pAcr3inWEhZnXGqUG51Dr1cjHDTBLpRuKEUB68BdC7WWsLrgKfJo?cluster=devnet): 11.291199 paid |
+| 3 | **YES** (+52,585,000) | [5fZUwq…](https://explorer.solana.com/tx/5fZUwqHXEX53heEKfoymTcatnedTxgNqQiTz5Wji9BHyzY4nJuWzJQaj1cNY54jksugYDwGmDWUk6QUPGe2uiRRw?cluster=devnet) | [326MCa…](https://explorer.solana.com/tx/326MCaZ1TV8KQBSTpdbo8TF8piYhN4NWgTZ4NVzNSdLJHzyxWHooNSzR2c1Uo6YQQC5H2c1qfCqZerQyZ7RBLNzE?cluster=devnet) | [25QrHL…](https://explorer.solana.com/tx/25QrHL9cYUzHfHhznVRvsvJuEtMKf9mnNN6gJviSVf834RkBVamhFQgY1Xvg9sE4R3ryGp3hXRzxg3ShStnHUkVK?cluster=devnet): 8.560191 paid |
+
+In each run, two fresh wallets put 5 test-USDC on opposite sides. The winner was paid exactly one token per winning share, and the vault stayed equal to the outstanding winning supply. Settlement used about 15k compute units.
+
+## How it differs
+
+- **Settlement source:** self-settling price markets on Solana typically resolve from an external feed such as Pyth. PerpFun settles on the perp venue's own state, the same index that marks a long's position. The hedge pays on the number the trader is charged on, and the venue needs no extra oracle.
+- **AMM:** PerpFun checks its pm-AMM inside its own program, using the same 2,049-entry table the Lean proofs are about. It doesn't delegate pricing to another program.
+- **Verification target:** the proofs are about the compiled program binary that `anchor build` produces from this repo, not a separately generated kernel.
+
+## Verification
+
+| Claim | Status | Where |
+|---|---|---|
+| Vault always covers winning shares; no swap cycle extracts tokens; index deltas fit i128; settlement is terminal | **Proved** (Lean 4, model) | [`lean/PerpFunSolvency.lean`](lean/PerpFunSolvency.lean), [`lean/build-evidence.txt`](lean/build-evidence.txt) |
+| Release binary `a4eec49f…` rebuilds bit-for-bit from this repo | **Tested** (rebuilt on a clean box) | `anchor build && sha256sum …/perpfun.so` |
+| 17 Rust + LiteSVM tests on the release binary, including rollback when a later CPI fails, run against a finalized mainnet BTC account snapshot | **Tested** | `cargo test` |
+<!-- BYTECODE:BEGIN -->
+| Dispatcher routes all six instructions in the release binary | **Proved** (Lean + qedsvm, over the decoded instruction table) | [`evidence/bytecode/harness/Dispatch.lean`](evidence/bytecode/harness/Dispatch.lean) |
+| `claim_winnings` in the release binary transfers only after the burn returns Ok, burns only from a settled market with the derived winning mint, and both CPIs use the amount from the instruction args | **Proved** (kernel-checked control- and data-flow facts); exact payout and rollback are **proved conditionally** | [`evidence/bytecode/claim/`](evidence/bytecode/claim/), [`OPEN_OBLIGATIONS.md`](evidence/bytecode/OPEN_OBLIGATIONS.md) |
+<!-- BYTECODE:END -->
+| Live behaviour on devnet | **Tested** | [Live on devnet](#live-on-devnet) |
+
+**Still open, stated plainly:** a full bytecode-to-model proof of every handler. The bytecode facts above rest on seven named obligations: the zero-amount guard, frame integrity, CPI wrapper semantics, call/return, result plumbing, Anchor account binding, and qedsvm ≈ Agave. The proofs cover the **release** binary, and the devnet binary differs from it by two constants. Closeness of the Q32 table to the real Gaussian is numerical, not proved.
+
+To re-check the claim_winnings bytecode theorems against the pinned release ELF, see [`evidence/bytecode/README.md`](evidence/bytecode/README.md) and run `bash evidence/bytecode/claim/check.sh`. The live-run transaction table is under [Live on devnet](#live-on-devnet), with the raw logs in [`devnet/`](devnet/).
 
 ## Mainnet integration
 
@@ -53,70 +103,43 @@ The layout and addresses are pinned to percolator-cli commit `290f0e0538a5c50809
 
 ## Build and verify
 
-Use WSL Ubuntu 24.04 with Rust 1.99.1, Agave 4.3.2, Anchor 1.2.1, Lean 4.36.0 and Node 24. Run the Rust and Lean build commands sequentially.
+Toolchain: Rust 1.99.1, Agave 4.3.2 (cargo-build-sbf 4.4.0, platform-tools v1.57), Anchor 1.2.1, Lean 4.36.0, Node 24. Run the Rust and Lean builds one after the other, not in parallel.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$HOME/.elan/bin:$HOME/.local/share/solana/install/active_release/bin:$HOME/.avm/bin:$HOME/.local/bin:$PATH"
 export CARGO_TARGET_DIR="$HOME/.cache/perpfun-target"
-cd /mnt/d/Perpfun
-anchor build
-cargo test
-bash scripts/check_lean.sh
+anchor build                         # release ELF; sha256 should be a4eec49f…
+cargo test                           # 17 tests on the release ELF (LiteSVM)
+bash scripts/check_lean.sh           # Lean proofs + axiom report
 python3 scripts/generate_lut.py --check
-npm ci
-(cd app && npm test && npm run build)
+npm ci && (cd app && npm test && npm run build)
 bash scripts/deploy_devnet.sh --dry-run
 ```
 
-Anchor keeps its program keypair in the ignored `$CARGO_TARGET_DIR/deploy` directory. When building from a fresh checkout, use `anchor keys sync` after Anchor generates your local keypair, then set `VITE_PERPFUN_PROGRAM_ID` to the new public address for the app. A local program address change does not change the pinned Percolator addresses.
+Anchor keeps its program keypair in the ignored `$CARGO_TARGET_DIR/deploy` directory. With a fresh checkout, run `anchor keys sync` and set `VITE_PERPFUN_PROGRAM_ID`.
 
-### Mainnet clone in LiteSVM
-
-The checked-in BTC account fixture holds finalized account bytes, owner, context slot, mainnet genesis hash and SHA-256. The tests verify those inputs, run the compiled SBF binary, advance LiteSVM to expiry and inject updates to precisely two source fields. Both outcomes exercise mint, both swap directions, pair redemption, permissionless settlement and a winning claim.
+### Run the app
 
 ```bash
-cargo test live_mainnet_btc_clone -- --nocapture
-# Optional. Replace the recorded fixture with a new finalized snapshot.
-python3 scripts/fetch_mainnet_fixture.py
+cd app && npm run dev
 ```
 
-### Formal verification
+The page reads mainnet BTC and ETH Percolator accounts (read-only) and sends signed transactions only to devnet. Settings: `VITE_MAINNET_RPC_URL`, `VITE_DEVNET_RPC_URL`, `VITE_PERPFUN_PROGRAM_ID`, `VITE_PERPFUN_MARKET`.
 
-[PerpFunSolvency.lean](lean/PerpFunSolvency.lean) contains four statements checked by Lean. The model covers aggregate collateral and SPL supply accounting, including direct token burns and vault donations, then links accepted trades to the exact Q32 interpolation table used by the program.
-
-| Theorem | Guarantee |
-| --- | --- |
-| `solvency_preserved` | All reachable vault balances cover the outstanding winning supply. Pre-settlement supply plus voluntary burns is tracked on both sides. |
-| `swap_no_free_lunch` | Every accepted trade strictly increases the fixed-point score. No swap cycle can withdraw one outcome token while returning the other reserve to its starting balance. |
-| `funding_delta_sound` | The difference of any two u64 indices fits in i128. YES at a higher threshold implies YES at every lower threshold. |
-| `settle_unique_terminal` | The recorded index and threshold determine the result, and later transitions preserve that record. |
-
-[Lake build and axiom output](lean/build-evidence.txt) includes fingerprints of the checked source files. Aristotle reported five proved properties for the Rust swap arithmetic, covering score bounds and monotonicity, strict improvement, swap cycles and table slope bounds. [Aristotle verification run](https://aristotle.harmonic.fun/projects/d5defb23-8255-4b53-9f05-129b307d9414)
-
-The invariant is Paradigm’s static pm-AMM written as `min(x,y) - L·g(|x−y|/L)`, where `g(z) = φ(z) - zΦ(−z)`. The 2,049-point table uses upward Q32 samples. Convexity and the bound `g'' = φ < 0.4` bound the linear-interpolation error. A swap must exceed the prior score’s upper bound with its own lower bound. [Paradigm pm-AMM](https://www.paradigm.xyz/writing/pm-amm)
-
-## Run the trading page
-
-```bash
-cd app
-npm run dev
-```
-
-The browser reads mainnet BTC and ETH accounts from PublicNode and sends signed transactions exclusively to Solana devnet. Set these Vite environment variables to use your own configuration:
-
-| Option | Value |
-| --- | --- |
-| `VITE_MAINNET_RPC_URL` | Browser-accessible mainnet RPC, for example an OrbitFlare endpoint |
-| `VITE_DEVNET_RPC_URL` | Browser-accessible Solana devnet RPC |
-| `VITE_PERPFUN_PROGRAM_ID` | Public program address after a local key sync |
-| `VITE_PERPFUN_MARKET` | Optional initial selected market public address |
-
-### Deploy and seed on devnet
+### Deploy on devnet
 
 ```bash
 PERPFUN_DEVNET_KEYPAIR=/path/to/devnet-payer.json bash scripts/deploy_devnet.sh
 ```
 
-The payer needs devnet SOL for rent and fees and devnet USDC for the complete-set seed. The script checks the cluster genesis hash before any transaction, builds a devnet variant in a separate directory and verifies the state after seed confirmation. With no funded payer, the dry run uses RPC reads to validate a Devnet Percolator market and USDC mint, then serializes the seed instruction. This build uses the pinned devnet Percolator deployment `4xw3wdbqbTXWKdxYkSYgfsk3GX2YTbKsiefKwFr9Q6TM`. Use `PERPFUN_DEVNET_SOURCE` to select an actively updated market for live settlement. [Percolator devnet deployment](https://github.com/aeyakovenko/percolator-cli/blob/290f0e0538a5c50809d02ab199bc7f38a1d5f2b8/lean-devnet.json)
+The script checks the genesis hash before sending anything, builds the devnet variant separately, and verifies state after seeding. Use `PERPFUN_DEVNET_SOURCE` to pick an actively updated Percolator devnet market.
 
-See the [2½-minute recording script](DEMO_SCRIPT.md) for the walkthrough.
+## Built during the hackathon
+<!-- LO: confirm before publishing that no code predates 1 Dec 2026 -->
+
+Everything in this repository was written for the hackathon (1–8 Dec 2026): the Anchor program (six instructions), the pm-AMM check and its table, the Percolator reader, the trading page, the LiteSVM tests and mainnet fixture, the Lean proofs, the bytecode evidence and the devnet run. The history is squashed into a single commit for publication.
+
+**Open-source components used:** Anchor, SPL Token, LiteSVM, the Agave toolchain, Lean 4, qedsvm (decoder and semantics for the bytecode checks), @solana/web3.js, @solana/spl-token, the Solana wallet adapters, React and Vite. Design references: Paradigm's pm-AMM paper, plus Percolator's account layout from `aeyakovenko/percolator-cli`. PerpFun reads Percolator accounts and never calls into the program.
+
+## Status and safety
+
+This is a hackathon prototype, unaudited, and runs on devnet only. Do not use it with real funds.
