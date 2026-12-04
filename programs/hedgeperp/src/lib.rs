@@ -22,7 +22,7 @@ pub const USDC_MINT: Pubkey = if cfg!(feature = "devnet") {
 pub const DECIMALS: u8 = 6;
 
 #[program]
-pub mod perpfun {
+pub mod hedgeperp {
     use super::*;
 
     pub fn create_market(

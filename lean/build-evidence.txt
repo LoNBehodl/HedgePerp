@@ -1,9 +1,11 @@
-ℹ [6/8] Replayed PerpFunSolvency
-info: PerpFunSolvency.lean:189:0: 'PerpFun.solvency_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: PerpFunSolvency.lean:190:0: 'PerpFun.swap_no_free_lunch' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: PerpFunSolvency.lean:191:0: 'PerpFun.funding_delta_sound' depends on axioms: [propext, Quot.sound]
-info: PerpFunSolvency.lean:192:0: 'PerpFun.settle_unique_terminal' depends on axioms: [propext]
+✔ [2/8] Built GaussianTable (21s)
+✔ [4/8] Built PoolArithmetic (3.7s)
+ℹ [6/8] Built HedgePerpSolvency (3.2s)
+info: HedgePerpSolvency.lean:189:0: 'HedgePerp.solvency_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: HedgePerpSolvency.lean:190:0: 'HedgePerp.swap_no_free_lunch' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: HedgePerpSolvency.lean:191:0: 'HedgePerp.funding_delta_sound' depends on axioms: [propext, Quot.sound]
+info: HedgePerpSolvency.lean:192:0: 'HedgePerp.settle_unique_terminal' depends on axioms: [propext]
 Build completed successfully (8 jobs).
 sha256 GaussianTable.lean d1d110eae4802f16e5a388c235e22f6183383ec6108c8148851197937c62ff6c
-sha256 PoolArithmetic.lean 54d5c8dfd26cec0d6cb06b68a8b7a515d7fee261f07b7cf862d4a411ab2bd166
-sha256 PerpFunSolvency.lean 6e9291a8237457ea17269e9198523b8918b6fc20c7da3a2af27c17f1d1eb9b76
+sha256 PoolArithmetic.lean 291eddb7cdad3449c92a21d59e9d36a19d964a34b180f5c24f82de8e43a9bc41
+sha256 HedgePerpSolvency.lean 049f9cdbe46829592b7322055de41fe36577c45fb05318c03fdfc0da3114d659

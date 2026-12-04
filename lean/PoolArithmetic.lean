@@ -1,7 +1,7 @@
 import GaussianTable
 import Init.Omega
 
-namespace PerpFun
+namespace HedgePerp
 
 def q32 : Nat := 4294967296
 def stepsPerUnit : Nat := 256
@@ -215,4 +215,4 @@ theorem trace_increases {l : Nat} {a b : Pool} (hl : l > 0) (h : SwapTrace l a b
   | single h => exact step_increases hl h
   | append _ h ih => exact Int.lt_trans ih (step_increases hl h)
 
-end PerpFun
+end HedgePerp

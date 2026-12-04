@@ -98,15 +98,15 @@ fn assert_error(result: TransactionResult, code: MarketError) {
 
 impl World {
     fn new() -> Self {
-        let path = std::env::var_os("PERPFUN_SBF")
+        let path = std::env::var_os("HEDGEPERP_SBF")
             .map(PathBuf::from)
             .or_else(|| {
                 std::env::var_os("CARGO_TARGET_DIR")
-                    .map(|dir| PathBuf::from(dir).join("deploy/perpfun.so"))
+                    .map(|dir| PathBuf::from(dir).join("deploy/hedgeperp.so"))
                     .filter(|path| path.exists())
             })
             .unwrap_or_else(|| {
-                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/deploy/perpfun.so")
+                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/deploy/hedgeperp.so")
             });
         let mut svm = LiteSVM::new();
         svm.add_program_from_file(ID, &path)
@@ -278,8 +278,8 @@ impl World {
     }
 
     fn market(&self) -> Market {
-        let account = self.svm.get_account(&self.market).expect("PerpFun market");
-        Market::try_deserialize(&mut account.data.as_slice()).expect("decode PerpFun market")
+        let account = self.svm.get_account(&self.market).expect("HedgePerp market");
+        Market::try_deserialize(&mut account.data.as_slice()).expect("decode HedgePerp market")
     }
 
     fn source_account(&self) -> SolanaAccount {

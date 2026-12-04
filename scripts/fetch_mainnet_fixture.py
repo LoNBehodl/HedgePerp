@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 address = "4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp"
-rpc = os.getenv("PERPFUN_MAINNET_RPC", "https://api.mainnet-beta.solana.com")
+rpc = os.getenv("HEDGEPERP_MAINNET_RPC", "https://api.mainnet-beta.solana.com")
 
 def call(method, params):
     request = Request(rpc, json.dumps({

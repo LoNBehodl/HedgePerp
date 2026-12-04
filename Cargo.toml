@@ -1,5 +1,5 @@
 [workspace]
-members = ["programs/perpfun"]
+members = ["programs/hedgeperp"]
 resolver = "2"
 
 [profile.release]

@@ -181,7 +181,7 @@ function checkLosingClaim(tx) {
   checkSigner(tx, trader)
   const claimed = claim.args.readBigUInt64LE(8)
   ok(claimed > 0n && amount(tx, 'preTokenBalances', shares, no, trader) >= claimed, 'Missing losing shares')
-  // Anchor error 6014 is LosingSide in programs/perpfun/src/lib.rs.
+  // Anchor error 6014 is LosingSide in programs/hedgeperp/src/lib.rs.
   deepStrictEqual(tx.meta.err, { InstructionError: [claim.index, { Custom: 6014 }] }, 'Wrong rejection')
   deepStrictEqual(change(tx, shares, no, trader), 0n, 'Losing shares changed')
   deepStrictEqual(change(tx, vault, collateral, market), 0n, 'Vault paid the losing claim')

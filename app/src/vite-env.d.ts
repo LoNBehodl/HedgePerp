@@ -1,1 +1,1 @@
-declare const __PERPFUN_PROOFS_CURRENT__: boolean
+declare const __HEDGEPERP_PROOFS_CURRENT__: boolean

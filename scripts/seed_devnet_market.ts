@@ -9,12 +9,12 @@ import {
 
 const dryRun = process.argv.includes('--dry-run')
 const checkFunds = process.argv.includes('--check-funds')
-const endpoint = process.env.PERPFUN_DEVNET_RPC || clusterApiUrl('devnet')
-const program = new PublicKey(process.env.PERPFUN_PROGRAM_ID || PROGRAM_ID)
-const source = new PublicKey(process.env.PERPFUN_DEVNET_SOURCE || '2ghvAHYMZ4oh2jjZvbcDAqhj2EqBe7aUxDu4qDgkhytn')
-const liquidity = units(process.env.PERPFUN_LIQUIDITY_USDC || '1000')
-const duration = BigInt(process.env.PERPFUN_DURATION_SLOTS || SLOTS_PER_24H)
-const threshold = BigInt(process.env.PERPFUN_THRESHOLD_K || '0')
+const endpoint = process.env.HEDGEPERP_DEVNET_RPC || clusterApiUrl('devnet')
+const program = new PublicKey(process.env.HEDGEPERP_PROGRAM_ID || PROGRAM_ID)
+const source = new PublicKey(process.env.HEDGEPERP_DEVNET_SOURCE || '2ghvAHYMZ4oh2jjZvbcDAqhj2EqBe7aUxDu4qDgkhytn')
+const liquidity = units(process.env.HEDGEPERP_LIQUIDITY_USDC || '1000')
+const duration = BigInt(process.env.HEDGEPERP_DURATION_SLOTS || SLOTS_PER_24H)
+const threshold = BigInt(process.env.HEDGEPERP_THRESHOLD_K || '0')
 const connection = new Connection(endpoint, 'confirmed')
 
 async function main() {
@@ -28,7 +28,7 @@ async function main() {
   const sourceData = decodeSource(sample.data)
   if (sourceData.status !== 0 || sourceData.rate8hE6 === null) throw new Error('Choose an active Percolator market that has built-in funding')
   const reserve = seedAmount(liquidity)
-  const payerPath = process.env.PERPFUN_DEVNET_KEYPAIR
+  const payerPath = process.env.HEDGEPERP_DEVNET_KEYPAIR
   const payer = payerPath ? Keypair.fromSecretKey(Uint8Array.from(JSON.parse(await readFile(payerPath, 'utf8')))) : Keypair.generate()
   const seed = Keypair.generate()
   const creatorUsdc = getAssociatedTokenAddressSync(DEVNET_USDC, payer.publicKey)
@@ -46,7 +46,7 @@ async function main() {
     console.log('The devnet Percolator source is behind. Settlement requires a future upstream update at or beyond this market’s end slot.')
   }
   if (!dryRun || checkFunds) {
-    if (!payerPath) throw new Error('Set PERPFUN_DEVNET_KEYPAIR to a funded devnet wallet')
+    if (!payerPath) throw new Error('Set HEDGEPERP_DEVNET_KEYPAIR to a funded devnet wallet')
     const userUsdc = await getAccount(connection, creatorUsdc)
     if (userUsdc.amount < reserve) throw new Error(`Seed wallet needs at least ${decimal(reserve)} devnet USDC`)
   }
@@ -63,7 +63,7 @@ async function main() {
   if (snapshot.x !== reserve || snapshot.y !== reserve || accounts.some((info) => info.amount !== reserve))
     throw new Error('On-chain market or pool differs from the requested seed')
   console.log(`Seed confirmed: ${signature}`)
-  console.log(`VITE_PERPFUN_MARKET=${market.toBase58()}`)
+  console.log(`VITE_HEDGEPERP_MARKET=${market.toBase58()}`)
   console.log(`End slot: ${snapshot.endSlot}`)
 }
 

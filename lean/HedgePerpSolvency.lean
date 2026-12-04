@@ -1,6 +1,6 @@
 import PoolArithmetic
 
-namespace PerpFun
+namespace HedgePerp
 
 /-- Returning one reserve while extracting any of the other is impossible.
     More generally a nonempty swap-only path cannot leave both reserves at
@@ -191,4 +191,4 @@ theorem settle_unique_terminal {t : Terms} {a b : State} {r : Settlement}
 #print axioms funding_delta_sound
 #print axioms settle_unique_terminal
 
-end PerpFun
+end HedgePerp

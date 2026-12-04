@@ -29,10 +29,10 @@ This market’s trading window has closed. Transactions are from 2 December 2026
 
 | Property | What the model proves |
 | --- | --- |
-| [Vault coverage](lean/PerpFunSolvency.lean#L149) | After any sequence of accepted market actions, the vault can cover all outstanding winning shares once the market settles. |
-| [Swap accounting](lean/PerpFunSolvency.lean#L8) | Every nonempty sequence of accepted swaps leaves at least one pool reserve above its starting balance. |
-| [Index arithmetic](lean/PerpFunSolvency.lean#L28) | Subtracting two 64-bit index values fits in a signed 128-bit integer. Raising the threshold cannot turn a NO into a YES. |
-| [Settlement finality](lean/PerpFunSolvency.lean#L184) | The recorded index and threshold determine the result. Later accepted actions preserve the settlement record. |
+| [Vault coverage](lean/HedgePerpSolvency.lean#L149) | After any sequence of accepted market actions, the vault can cover all outstanding winning shares once the market settles. |
+| [Swap accounting](lean/HedgePerpSolvency.lean#L8) | Every nonempty sequence of accepted swaps leaves at least one pool reserve above its starting balance. |
+| [Index arithmetic](lean/HedgePerpSolvency.lean#L28) | Subtracting two 64-bit index values fits in a signed 128-bit integer. Raising the threshold cannot turn a NO into a YES. |
+| [Settlement finality](lean/HedgePerpSolvency.lean#L184) | The recorded index and threshold determine the result. Later accepted actions preserve the settlement record. |
 
 These proofs cover the market model. The replay above verifies the deployed program’s behavior for one completed market. The [recorded Lean build](lean/build-evidence.txt) reports the four results and the exact source hashes. To rerun it, use Lean 4.36.0 and run `cd lean && lake build`.
 
@@ -52,9 +52,7 @@ The prototype uses Anchor, SPL Token, Percolator, LiteSVM, Lean, React, Vite, an
 
 ## Inspect the implementation
 
-HedgePerp was previously called PerpFun. The Solana program and Lean proof paths below use the original name.
-
-- [Solana program](programs/perpfun/src/lib.rs) and [Percolator account reader](programs/perpfun/src/percolator.rs)
-- [App tests](app/src/amm.test.ts) and [LiteSVM scenarios](programs/perpfun/tests/litesvm_e2e.rs)
+- [Solana program](programs/hedgeperp/src/lib.rs) and [Percolator account reader](programs/hedgeperp/src/percolator.rs)
+- [App tests](app/src/amm.test.ts) and [LiteSVM scenarios](programs/hedgeperp/tests/litesvm_e2e.rs)
 
 HedgePerp is a hackathon prototype. The replay uses test tokens on Solana devnet.

@@ -1,7 +1,7 @@
-name = "perpfun"
+name = "hedgeperp"
 version = "0.1.0"
-defaultTargets = ["PerpFunSolvency"]
+defaultTargets = ["HedgePerpSolvency"]
 
 [[lean_lib]]
-name = "PerpFunSolvency"
-roots = ["GaussianTable", "PoolArithmetic", "PerpFunSolvency"]
+name = "HedgePerpSolvency"
+roots = ["GaussianTable", "PoolArithmetic", "HedgePerpSolvency"]

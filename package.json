@@ -1,5 +1,5 @@
 {
-  "name": "perpfun-workspace",
+  "name": "hedgeperp-workspace",
   "private": true,
   "type": "module",
   "workspaces": ["app"],

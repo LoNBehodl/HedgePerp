@@ -1,13 +1,13 @@
 [package]
-name = "perpfun"
+name = "hedgeperp"
 version = "0.1.0"
 edition = "2021"
 autotests = false
-description = "Percolator funding-index prediction markets"
+description = "HedgePerp markets on the Percolator long-side index"
 
 [lib]
 crate-type = ["cdylib"]
-name = "perpfun"
+name = "hedgeperp"
 
 [features]
 default = []

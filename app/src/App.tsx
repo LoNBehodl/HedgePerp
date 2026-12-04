@@ -11,10 +11,10 @@ import {
   DEVNET_USDC, MAINNET_SOURCE_OWNER, MARKETS, MARKET_SIZE, PROGRAM_ID, settleIx, swapIx,
 } from './protocol.ts'
 import type { Market } from './protocol.ts'
-import proofSource from '../../lean/PerpFunSolvency.lean?raw'
+import proofSource from '../../lean/HedgePerpSolvency.lean?raw'
 import proofOutput from '../../lean/build-evidence.txt?raw'
 
-const program = import.meta.env.VITE_PERPFUN_PROGRAM_ID ? new PublicKey(import.meta.env.VITE_PERPFUN_PROGRAM_ID) : PROGRAM_ID
+const program = import.meta.env.VITE_HEDGEPERP_PROGRAM_ID ? new PublicKey(import.meta.env.VITE_HEDGEPERP_PROGRAM_ID) : PROGRAM_ID
 const mainnet = new Connection(import.meta.env.VITE_MAINNET_RPC_URL || 'https://solana-rpc.publicnode.com', {
   commitment: 'confirmed', disableRetryOnRateLimit: true,
 })
@@ -113,7 +113,7 @@ const proofs = [
 
 function ProofPanel() {
   const [selected, setSelected] = useState<string | null>(null)
-  const verified = __PERPFUN_PROOFS_CURRENT__ && proofs.every(([name]) => proofOutput.includes(`'PerpFun.${name}' depends on axioms:`))
+  const verified = __HEDGEPERP_PROOFS_CURRENT__ && proofs.every(([name]) => proofOutput.includes(`'HedgePerp.${name}' depends on axioms:`))
     && proofOutput.includes('Build completed successfully')
   const proofLines = proofSource.split('\n')
   const line = selected ? proofLines.findIndex((text) => text.startsWith(`theorem ${selected}`)) : -1
@@ -130,7 +130,7 @@ function ProofPanel() {
       </button>,
     )}</div>
     {selected && line >= 0 && <div className="proof-code">
-      <a href={sourceUrl} download="PerpFunSolvency.lean">Lean proof source · line {line + 1}</a>
+      <a href={sourceUrl} download="HedgePerpSolvency.lean">Lean proof source · line {line + 1}</a>
       <pre>{proofLines.slice(line, proofLines.findIndex((text, i) => i > line && text === '')).join('\n')}</pre>
     </div>}
   </section>
@@ -144,7 +144,7 @@ export function App() {
   const [series, setSeries] = useState<Partial<Record<Symbol, Sample[]>>>({})
   const [sourceError, setSourceError] = useState('')
   const [markets, setMarkets] = useState<Market[]>([])
-  const [marketKey, setMarketKey] = useState(import.meta.env.VITE_PERPFUN_MARKET || '')
+  const [marketKey, setMarketKey] = useState(import.meta.env.VITE_HEDGEPERP_MARKET || '')
   const [loaded, setLoaded] = useState(false)
   const [devnetError, setDevnetError] = useState('')
   const [chainSlot, setChainSlot] = useState(0n)

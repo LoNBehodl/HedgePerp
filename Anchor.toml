@@ -2,10 +2,10 @@
 anchor_version = "1.2.1"
 
 [programs.localnet]
-perpfun = "Ee9rRXtz4cbAELgBQsgV2brnS4o66WQSYuEiZ9jV9zzW"
+hedgeperp = "Ee9rRXtz4cbAELgBQsgV2brnS4o66WQSYuEiZ9jV9zzW"
 
 [programs.devnet]
-perpfun = "Ee9rRXtz4cbAELgBQsgV2brnS4o66WQSYuEiZ9jV9zzW"
+hedgeperp = "Ee9rRXtz4cbAELgBQsgV2brnS4o66WQSYuEiZ9jV9zzW"
 
 [provider]
 cluster = "localnet"

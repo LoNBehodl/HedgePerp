@@ -1,0 +1,3 @@
+# The recorded Lean proof hashes use LF line endings on every platform.
+lean/*.lean text eol=lf
+scripts/*.sh text eol=lf

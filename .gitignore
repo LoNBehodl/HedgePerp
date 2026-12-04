@@ -1,10 +1,12 @@
+# Local settings and wallet keypairs
 .env
 .env.*
+*.keypair.json
+
+# Generated build files and local Solana state
 target/
 node_modules/
 .anchor/
 test-ledger/
 .lake/
-*.keypair.json
-
 app/dist/

@@ -5,14 +5,14 @@ import react from '@vitejs/plugin-react'
 
 const proofDir = new URL('../lean/', import.meta.url)
 const evidence = readFileSync(new URL('build-evidence.txt', proofDir), 'utf8')
-const currentProofs = ['GaussianTable.lean', 'PoolArithmetic.lean', 'PerpFunSolvency.lean'].every((name) => {
+const currentProofs = ['GaussianTable.lean', 'PoolArithmetic.lean', 'HedgePerpSolvency.lean'].every((name) => {
   const hash = createHash('sha256').update(readFileSync(new URL(name, proofDir))).digest('hex')
   return evidence.includes(`sha256 ${name} ${hash}`)
 })
 
 export default defineConfig({
   plugins: [react()],
-  define: { __PERPFUN_PROOFS_CURRENT__: JSON.stringify(currentProofs) },
+  define: { __HEDGEPERP_PROOFS_CURRENT__: JSON.stringify(currentProofs) },
   build: {
     rolldownOptions: {
       output: {
