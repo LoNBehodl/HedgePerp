@@ -1,5 +1,7 @@
 # HedgePerp
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
 **A fixed-premium hedge on Percolator’s long-side index.**
 
 A trader holds a BTC perpetual long on Percolator and wants protection if its long-side index falls over the next day. In a zero-threshold market, the trader could buy 100 NO shares for a quoted premium of 35 collateral tokens. If the index falls, NO wins and the shares pay 100 tokens. If the index is flat or rises, the shares pay zero. The trader pays the premium either way. These are example amounts. Actual quotes depend on the pool.
@@ -56,3 +58,7 @@ The prototype uses Anchor, SPL Token, Percolator, LiteSVM, Lean, React, Vite, an
 - [App tests](app/src/amm.test.ts) and [LiteSVM scenarios](programs/hedgeperp/tests/litesvm_e2e.rs)
 
 HedgePerp is a hackathon prototype. The replay uses test tokens on Solana devnet.
+
+## License
+
+HedgePerp is licensed under the [Apache License 2.0](LICENSE). Copyright © 2026 LoNBehodl.
