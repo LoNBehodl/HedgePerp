@@ -46,9 +46,9 @@ These proofs cover the market model. The replay above verifies the deployed prog
 
 Percolator’s long-side index reflects funding, mark-price moves, and forced position reductions (auto-deleveraging). The hedge pays on the combined index change. A trader’s funding expense or total loss can differ from the payout. [Percolator index update logic](https://github.com/aeyakovenko/percolator-lean/blob/9431d6216fa59b9db422c14d8bc6898253835937/Percolator/Program.lean#L1087-L1111)
 
-## Built during the hackathon
+## Hackathon work
 
-The 2 December repository baseline includes the Solana market program, Percolator reader, trading app, tests, and Lean accounting model. The same day’s devnet transactions show the buy-to-payout flow. This submission adds the single-command replay and links the four receipts together. [2 December commit](https://github.com/LoNBehodl/HedgePerp/commit/e779679de2b73733a43de7340492ced7aadc036d)
+By December 2, the repo contained the Solana program, Percolator reader, trading app, tests, and Lean model. We completed a devnet trade that day. The one-command replay lets judges check the four transactions for themselves. [December 2 commit](https://github.com/LoNBehodl/HedgePerp/commit/e779679de2b73733a43de7340492ced7aadc036d)
 
 The prototype uses Anchor, SPL Token, Percolator, LiteSVM, Lean, React, Vite, and Solana wallet adapters. The pricing design draws on Paradigm’s prediction-market automated market maker. [Paradigm pm-AMM](https://www.paradigm.xyz/writing/pm-amm)
 
